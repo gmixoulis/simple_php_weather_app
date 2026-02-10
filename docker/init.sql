@@ -4,8 +4,8 @@ CREATE TABLE IF NOT EXISTS weather_readings (
     location VARCHAR(255) NOT NULL,
     source VARCHAR(50) NOT NULL,
     date DATE NOT NULL,
-    templature_avg DECIMAL(5,2),
-    precipipation_total DECIMAL(5,2),
+    temperature_avg DECIMAL(5,2),
+    precipitation_total DECIMAL(5,2),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY unique_reading (location,source,date)
 );
