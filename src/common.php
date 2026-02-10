@@ -29,16 +29,10 @@ function geocode_city(string $city): ?array
     }
     return null;
 }
-
-/**
- * Parses weather data trying to find daily temp/precip.
- * This is a "best effort" generic parser for the exercise.
- */
 function parse_generic_response(string $apiName, array $json): array
 {
     $results = [];
 
-    // 1. Open-Meteo Structure
     if (isset($json['daily']['time'])) {
         foreach ($json['daily']['time'] as $i => $date) {
             $results[] = [
@@ -50,18 +44,6 @@ function parse_generic_response(string $apiName, array $json): array
         return $results;
     }
 
-    // 2. WeatherAPI Structure
-    if (isset($json['forecast']['forecastday'])) {
-        foreach ($json['forecast']['forecastday'] as $day) {
-            $results[] = [
-                'date' => $day['date'],
-                'temp' => $day['day']['avgtemp_c'] ?? null,
-                'precip' => $day['day']['totalprecip_mm'] ?? 0,
-            ];
-        }
-        return $results;
-    }
 
-    // Capture fallback if possible (simple structure) - not implemented for safety.
     return [];
 }

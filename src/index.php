@@ -5,7 +5,6 @@ require_once 'common.php';
 $message = '';
 $msgType = '';
 
-// Check for flash messages
 if (isset($_SESSION['flash_message'])) {
     $message = $_SESSION['flash_message'];
     $msgType = $_SESSION['flash_type'] ?? 'info';
@@ -13,19 +12,15 @@ if (isset($_SESSION['flash_message'])) {
     unset($_SESSION['flash_type']);
 }
 
-// Handle Form Submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $conn = get_db_connection();
     $redirect = true;
 
-    // Add Location
     if (isset($_POST['action']) && $_POST['action'] === 'add_location') {
         $city = trim($_POST['city']);
         if (!empty($city)) {
-            // Geocode
             $geo = geocode_city($city);
             if ($geo) {
-                // Insert
                 $stmt = $conn->prepare("INSERT IGNORE INTO locations (name, lat, lon) VALUES (?, ?, ?)");
                 $stmt->bind_param("sdd", $city, $geo['lat'], $geo['lon']);
                 if ($stmt->execute()) {
@@ -76,15 +71,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Delete All Data
     if (isset($_POST['action']) && $_POST['action'] === 'delete_all') {
-        // Truncate tables. Foreign key constraints might be an issue, so delete in order.
-        // weather_readings depends on locations (technically not FK enforced in current init.sql but logic implies it)
-        // init.sql doesn't show FK constraints, so TRUNCATE should work or DELETE FROM.
 
         $conn->query("TRUNCATE TABLE weather_readings");
         $conn->query("DELETE FROM locations"); // DELETE to return count maybe, or TRUNCATE
         $conn->query("DELETE FROM apis");
 
-        // Reset auto increments if needed, or just TRUNCATE everything if no FKs.
         $conn->query("TRUNCATE TABLE locations");
         $conn->query("TRUNCATE TABLE apis");
 
@@ -100,7 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Function to fetch readings with pagination
 function get_readings($offset = 0, $limit = 10)
 {
     $conn = get_db_connection();
@@ -130,13 +120,11 @@ function get_readings($offset = 0, $limit = 10)
     return $readings;
 }
 
-// Handle AJAX Load More request
 if (isset($_GET['action']) && $_GET['action'] === 'load_more') {
     $offset = isset($_GET['offset']) ? (int) $_GET['offset'] : 0;
     $limit = 10;
     $readings = get_readings($offset, $limit);
 
-    // Check if there are more
     $conn = get_db_connection();
     $countSql = "SELECT COUNT(*) as cnt FROM weather_readings WHERE created_at >= NOW() - INTERVAL 1 DAY";
     $countRes = $conn->query($countSql);
@@ -145,10 +133,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'load_more') {
 
     $hasMore = ($offset + count($readings)) < $total;
 
-    // Render HTML
     ob_start();
     foreach ($readings as $reading) {
-        // Reuse string interpolation or include partial. For simplicity, duplicating HTML logic here.
         ?>
         <div class="weather-card">
             <div class="location-name">
@@ -184,10 +170,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'load_more') {
     exit;
 }
 
-// Initial Load
 $readings = get_readings(0, 10);
-
-// Determine initial hasMore
 $conn = get_db_connection();
 $countSql = "SELECT COUNT(*) as cnt FROM weather_readings WHERE created_at >= NOW() - INTERVAL 1 DAY";
 $countRes = $conn->query($countSql);

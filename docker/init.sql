@@ -32,5 +32,4 @@ INSERT IGNORE INTO locations (name, lat, lon) VALUES
 ('Thessaloniki', 40.6401, 22.9444);
 
 INSERT IGNORE INTO apis (name, url_template, api_key) VALUES 
-('Open-Meteo', 'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_mean,precipitation_sum&timezone=auto', NULL),
-('WeatherAPI', 'http://api.weatherapi.com/v1/forecast.json?key={key}&q={lat},{lon}&days=3&aqi=no&alerts=no', ('${WEATHER_API_KEY}'));
+('Open-Meteo', 'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_mean,precipitation_sum&timezone=auto', NULL)
